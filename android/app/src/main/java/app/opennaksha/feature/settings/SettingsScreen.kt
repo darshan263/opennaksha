@@ -1,21 +1,42 @@
 package app.opennaksha.feature.settings
 
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,8 +48,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -47,7 +69,6 @@ import app.opennaksha.core.data.SettingsRepository
 import app.opennaksha.core.data.UpdateResult
 import app.opennaksha.core.model.Times
 import app.opennaksha.core.ui.clickableRow
-import app.opennaksha.feature.catalog.SectionTitle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -96,6 +117,7 @@ private fun resultMessageRes(r: UpdateResult): Int = when (r) {
     is UpdateResult.Failed -> R.string.update_result_failed
 }
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(nav: NavController, vm: SettingsViewModel = hiltViewModel()) {
@@ -118,91 +140,84 @@ fun SettingsScreen(nav: NavController, vm: SettingsViewModel = hiltViewModel()) 
         topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_settings)) }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
-            SectionTitle(stringResource(R.string.settings_language))
-            listOf(
+        Column(
+            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            GroupTitle(stringResource(R.string.settings_language))
+            val options = listOf(
                 "" to stringResource(R.string.settings_language_system),
                 "en" to stringResource(R.string.settings_language_en),
                 "gu" to stringResource(R.string.settings_language_gu),
-            ).forEach { (tag, label) ->
-                ListItem(
-                    headlineContent = { Text(label) },
-                    leadingContent = { RadioButton(selected = lang == tag, onClick = null) },
-                    modifier = Modifier.selectable(selected = lang == tag, role = Role.RadioButton) { setLanguage(tag) },
-                )
+            )
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                options.forEachIndexed { i, (tag, label) ->
+                    SegmentedButton(
+                        selected = lang == tag,
+                        onClick = { setLanguage(tag) },
+                        shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                        label = { Text(label, maxLines = 1) },
+                    )
+                }
             }
-            HorizontalDivider()
 
-            SectionTitle(stringResource(R.string.settings_updates))
-            val generated = meta?.generatedAt?.takeIf { Times.millis(it) > 0 }
-            Text(
-                generated?.let { stringResource(R.string.last_updated, Times.formatDate(it).orEmpty()) }
-                    ?: stringResource(R.string.last_updated_never),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-            meta?.lastCheckedMs?.let {
-                Text(
-                    stringResource(R.string.last_checked, Times.formatDateTime(it)),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-            if (vm.config.catalogBaseUrl == null) {
-                Text(
-                    stringResource(R.string.settings_not_configured),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_check_now)) },
-                supportingContent = if (refreshing) { { Text(stringResource(R.string.settings_checking)) } } else null,
-                modifier = Modifier.clickableRow {
+            GroupTitle(stringResource(R.string.settings_updates))
+            Group {
+                val generated = meta?.generatedAt?.takeIf { Times.millis(it) > 0 }
+                val status = listOfNotNull(
+                    generated?.let { stringResource(R.string.last_updated, Times.formatDate(it).orEmpty()) }
+                        ?: stringResource(R.string.last_updated_never),
+                    meta?.lastCheckedMs?.let { stringResource(R.string.last_checked, Times.formatDateTime(it)) },
+                    if (vm.config.catalogBaseUrl == null) stringResource(R.string.settings_not_configured) else null,
+                ).joinToString("\n")
+                SettingRow(
+                    Icons.Filled.Sync,
+                    stringResource(if (refreshing) R.string.settings_checking else R.string.settings_check_now),
+                    status,
+                    trailing = { if (refreshing) CircularProgressIndicator(Modifier.padding(4.dp).size(20.dp), strokeWidth = 2.dp) },
+                ) {
                     if (!refreshing) scope.launch { snackbar.showSnackbar(messages.getValue(resultMessageRes(vm.checkNow()))) }
-                },
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_auto_check)) },
-                trailingContent = { Switch(checked = settings.autoCheck, onCheckedChange = { vm.setAutoCheck(it) }) },
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_wifi_only)) },
-                trailingContent = { Switch(checked = settings.wifiOnly, enabled = settings.autoCheck, onCheckedChange = { vm.setWifiOnly(it) }) },
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_clear_cache)) },
-                supportingContent = { Text(stringResource(R.string.settings_clear_cache_desc)) },
-                modifier = Modifier.clickableRow {
+                }
+                GroupDivider()
+                SettingRow(
+                    Icons.Filled.Schedule,
+                    stringResource(R.string.settings_auto_check),
+                    trailing = { Switch(checked = settings.autoCheck, onCheckedChange = { vm.setAutoCheck(it) }) },
+                ) { vm.setAutoCheck(!settings.autoCheck) }
+                GroupDivider()
+                SettingRow(
+                    Icons.Filled.Wifi,
+                    stringResource(R.string.settings_wifi_only),
+                    enabled = settings.autoCheck,
+                    trailing = { Switch(checked = settings.wifiOnly, enabled = settings.autoCheck, onCheckedChange = { vm.setWifiOnly(it) }) },
+                ) { vm.setWifiOnly(!settings.wifiOnly) }
+                GroupDivider()
+                SettingRow(Icons.Filled.CleaningServices, stringResource(R.string.settings_clear_cache), stringResource(R.string.settings_clear_cache_desc)) {
                     scope.launch {
                         vm.clearCache()
                         snackbar.showSnackbar(cacheCleared)
                     }
-                },
-            )
-            HorizontalDivider()
+                }
+            }
 
-            SectionTitle(stringResource(R.string.home_tools))
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.tools_converter)) },
-                modifier = Modifier.clickableRow { nav.navigate(Routes.CONVERTER) },
-            )
-            HorizontalDivider()
+            GroupTitle(stringResource(R.string.home_tools))
+            Group {
+                SettingRow(Icons.Filled.Calculate, stringResource(R.string.tools_converter), chevron = true) { nav.navigate(Routes.CONVERTER) }
+                GroupDivider()
+                SettingRow(Icons.Filled.Gavel, stringResource(R.string.tools_notices), stringResource(R.string.tools_notices_desc), chevron = true) {
+                    nav.navigate(Routes.NOTICES)
+                }
+            }
 
-            SectionTitle(stringResource(R.string.settings_about))
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME)) },
-                supportingContent = { Text(stringResource(R.string.settings_about_text)) },
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.disclaimer_title)) },
-                modifier = Modifier.clickableRow { showDisclaimer = true },
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_licenses)) },
-                modifier = Modifier.clickableRow { nav.navigate(Routes.LICENSES) },
-            )
+            GroupTitle(stringResource(R.string.settings_about))
+            Group {
+                SettingRow(Icons.Filled.Info, stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), stringResource(R.string.settings_about_text))
+                GroupDivider()
+                SettingRow(Icons.Filled.Gavel, stringResource(R.string.disclaimer_title), chevron = true) { showDisclaimer = true }
+                GroupDivider()
+                SettingRow(Icons.Filled.Description, stringResource(R.string.settings_licenses), chevron = true) { nav.navigate(Routes.LICENSES) }
+            }
+            Spacer(Modifier.height(24.dp))
         }
     }
 
@@ -214,4 +229,48 @@ fun SettingsScreen(nav: NavController, vm: SettingsViewModel = hiltViewModel()) 
             confirmButton = { TextButton(onClick = { showDisclaimer = false }) { Text(stringResource(R.string.action_ok)) } },
         )
     }
+}
+
+@Composable
+private fun GroupTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 8.dp, top = 16.dp),
+    )
+}
+
+@Composable
+private fun Group(content: @Composable ColumnScope.() -> Unit) {
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+        Column(content = content)
+    }
+}
+
+@Composable
+private fun GroupDivider() = HorizontalDivider(Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+@Composable
+private fun SettingRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String? = null,
+    enabled: Boolean = true,
+    chevron: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    ListItem(
+        leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+        headlineContent = { Text(title) },
+        supportingContent = subtitle?.let { { Text(it) } },
+        trailingContent = when {
+            trailing != null -> trailing
+            chevron -> { { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) } }
+            else -> null
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = if (onClick != null && enabled) Modifier.clickableRow(onClick) else Modifier,
+    )
 }

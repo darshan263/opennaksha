@@ -1,5 +1,6 @@
 package app.opennaksha.feature.catalog
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -8,6 +9,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -29,8 +32,7 @@ import app.opennaksha.core.model.Times
 import app.opennaksha.core.ui.BackButton
 import app.opennaksha.core.ui.EmptyState
 import app.opennaksha.core.ui.changeLabel
-import app.opennaksha.core.ui.clickableRow
-import app.opennaksha.core.ui.displayName
+import app.opennaksha.core.ui.SchemeRow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -103,18 +105,40 @@ fun WhatsNewScreen(nav: NavController, vm: WhatsNewViewModel = hiltViewModel()) 
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
                     )
-                    is NewsItem.Section -> Text(
-                        stringResource(item.title),
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(start = 16.dp, top = 8.dp),
-                    )
-                    is NewsItem.Entry -> ListItem(
-                        headlineContent = { Text(item.scheme?.displayName() ?: item.id) },
-                        supportingContent = if (item.what.isEmpty()) null else {
-                            { Text(item.what.map { changeLabel(it) }.joinToString(", ")) }
-                        },
-                        modifier = if (item.scheme != null) Modifier.clickableRow { nav.navigate(Routes.scheme(item.id)) } else Modifier,
-                    )
+                    is NewsItem.Section -> {
+                        val color = when (item.title) {
+                            R.string.change_new -> MaterialTheme.colorScheme.primary
+                            R.string.change_changed -> MaterialTheme.colorScheme.secondary
+                            else -> MaterialTheme.colorScheme.error
+                        }
+                        Surface(
+                            color = color.copy(alpha = 0.12f),
+                            contentColor = color,
+                            shape = CircleShape,
+                            modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp),
+                        ) {
+                            Text(
+                                stringResource(item.title),
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
+                    is NewsItem.Entry -> if (item.scheme != null) {
+                        Column {
+                            SchemeRow(item.scheme, previousVisitMs = null) { nav.navigate(Routes.scheme(item.id)) }
+                            if (item.what.isNotEmpty()) {
+                                Text(
+                                    item.what.map { changeLabel(it) }.joinToString(", "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.padding(start = 84.dp, end = 16.dp, bottom = 8.dp),
+                                )
+                            }
+                        }
+                    } else {
+                        ListItem(headlineContent = { Text(item.id) })
+                    }
                     is NewsItem.Failed -> {}
                 }
             }

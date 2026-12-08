@@ -126,58 +126,12 @@ fun changeLabel(what: String): String = stringResource(
     },
 )
 
-@Composable
-fun BadgeChip(badge: Badge) {
-    val (text, color) = when (badge) {
-        Badge.NEW -> stringResource(R.string.badge_new) to MaterialTheme.colorScheme.primary
-        Badge.UPDATED -> stringResource(R.string.badge_updated) to MaterialTheme.colorScheme.secondary
-        Badge.REMOVED -> stringResource(R.string.badge_removed) to MaterialTheme.colorScheme.error
-    }
-    Surface(color = color, shape = MaterialTheme.shapes.small) {
-        Text(
-            text,
-            color = Color.White,
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-        )
-    }
-}
-
-@Composable
-fun SchemeRow(s: SchemeSummary, previousVisitMs: Long?, onClick: () -> Unit) {
-    val badge = badgeFor(s.firstSeenMs, s.lastChangedMs, s.removedFromSource, previousVisitMs)
-    val date = Times.formatDate(s.statusDate)
-    ListItem(
-        headlineContent = { Text(s.displayName()) },
-        supportingContent = {
-            Text(
-                listOfNotNull(statusWithLabel(s.status, s.statusLabel), date, s.authority).joinToString(" · "),
-                maxLines = 2,
-            )
-        },
-        trailingContent = badge?.let { { BadgeChip(it) } },
-        modifier = Modifier.fillMaxWidth().clickableRow(onClick),
-    )
-}
-
 fun Modifier.clickableRow(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)
 
 @Composable
 fun BackButton(onBack: () -> Unit) {
     IconButton(onClick = onBack) {
         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-    }
-}
-
-@Composable
-fun EmptyState(text: String, modifier: Modifier = Modifier, action: @Composable (() -> Unit)? = null) {
-    Column(
-        modifier.fillMaxSize().padding(32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(text, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
-        action?.invoke()
     }
 }
 

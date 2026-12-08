@@ -6,7 +6,6 @@
     <string name="nav_downloads">ડાઉનલોડ</string>
     <string name="nav_settings">સેટિંગ્સ</string>
     <string name="action_back">પાછા</string>
-    <string name="action_search">શોધો</string>
     <string name="action_clear">સાફ કરો</string>
     <string name="action_retry">ફરી પ્રયાસ કરો</string>
     <string name="action_open_browser">બ્રાઉઝરમાં ખોલો</string>
@@ -17,7 +16,6 @@
     <string name="action_open">ખોલો</string>
     <string name="action_ok">બરાબર</string>
     <string name="action_accept">હું સમજું છું</string>
-    <string name="search_hint">સ્કીમ નંબર અથવા વિસ્તાર</string>
     <string name="search_results">શોધ પરિણામો</string>
     <string name="last_updated">છેલ્લે અપડેટ: %1$s</string>
     <string name="last_updated_never">કેટલોગ હજી અપડેટ થયું નથી</string>
@@ -53,7 +51,6 @@
     <string name="status_sanctioned_variation">મંજૂર ફેરફાર</string>
     <string name="status_unknown">સ્થિતિ અજ્ઞાત</string>
     <string name="filter_all">બધી સ્થિતિ</string>
-    <string name="filter_all_types">બધા પ્રકાર</string>
     <string name="sort_number">નંબર મુજબ</string>
     <string name="sort_date">તારીખ મુજબ</string>
     <string name="list_empty">કોઈ સ્કીમ મળી નથી.</string>
@@ -69,7 +66,6 @@
     <string name="detail_removed">આ સ્કીમ હવે સત્તાવાર વેબસાઇટ પર દર્શાવેલ નથી. છેલ્લી જાણીતી માહિતી બતાવવામાં આવી છે.</string>
     <string name="detail_files">દસ્તાવેજો</string>
     <string name="detail_older_files">જૂના સંસ્કરણો</string>
-    <string name="detail_open_source">સત્તાવાર સ્રોત ખોલો</string>
     <string name="detail_view_on_map">નકશા પર જુઓ</string>
     <string name="detail_report">ખોટો અથવા જૂનો નકશો જણાવો</string>
     <string name="detail_not_found">સ્કીમ મળી નથી.</string>
@@ -124,8 +120,6 @@
     <string name="new_version_available">નવું એપ સંસ્કરણ (%1$s) ઉપલબ્ધ છે.</string>
     <string name="new_version_download">ડાઉનલોડ</string>
     <string name="tools_converter">જમીન માપ રૂપાંતર</string>
-    <string name="tools_anyror">AnyROR જમીન રેકર્ડ</string>
-    <string name="tools_anyror_desc">ગુજરાતનું સત્તાવાર જમીન રેકર્ડ પોર્ટલ (બ્રાઉઝરમાં ખુલશે)</string>
     <string name="tools_notices">સરકારી આયોજન જાહેરનામાં</string>
     <string name="tools_notices_desc">રાજ્યના ટાઉન પ્લાનિંગ વિભાગના TP અને DP જાહેરનામાં</string>
     <string name="notices_title">જાહેરનામાં</string>
@@ -151,17 +145,42 @@
     <string name="error_no_app">આ ખોલવા માટે કોઈ એપ મળી નથી.</string>
     <string name="disclaimer_title">અસ્વીકરણ</string>
     <string name="disclaimer_text">OpenNaksha એક સ્વતંત્ર એપ છે અને કોઈ પણ સરકારી સંસ્થા સાથે સંકળાયેલ નથી કે તેના દ્વારા માન્ય નથી. નકશા જાહેરમાં ઉપલબ્ધ સરકારી વેબસાઇટ્સ પરથી લેવામાં આવ્યા છે, અને દરેક નકશા સાથે તેની લિંક આપેલ છે. નકશા ફક્ત સંદર્ભ માટે છે અને કાનૂની દસ્તાવેજ નથી. નકશા ઓવરલે અંદાજિત છે અને જૂના હોઈ શકે છે. હંમેશા સંબંધિત સત્તામંડળ પાસે ચકાસણી કરો.</string>
-    <plurals name="city_scheme_count">
-        <item quantity="one">%d સ્કીમ</item>
-        <item quantity="other">%d સ્કીમ</item>
+    <string name="home_tagline">ગુજરાતના નગર આયોજન નકશા</string>
+    <string name="home_search_pill">TP નંબર, વિસ્તાર કે ગામ શોધો</string>
+    <string name="home_updated_short">અપડેટ %1$s</string>
+    <string name="home_see_all">બધું જુઓ</string>
+    <string name="quick_notices">જાહેરનામાં</string>
+    <string name="quick_converter">માપ રૂપાંતર</string>
+    <string name="quick_anyror">જમીન રેકર્ડ</string>
+    <string name="type_abbr_village">ગામ</string>
+    <string name="filter_status">સ્થિતિ</string>
+    <string name="filter_clear">ફિલ્ટર સાફ કરો</string>
+    <string name="list_no_match">તમારી શોધ સાથે કોઈ નકશો મેળ ખાતો નથી</string>
+    <string name="detail_view_map">નકશો જુઓ</string>
+    <string name="detail_official_site">સત્તાવાર વેબસાઇટ</string>
+    <string name="detail_about">વિગતો</string>
+    <string name="action_more">વધુ વિકલ્પો</string>
+    <string name="action_cancel">રદ કરો</string>
+    <string name="downloads_delete_title">આ ડાઉનલોડ કાઢી નાખવું છે?</string>
+    <string name="downloads_delete_body">ફાઇલ આ ફોનમાંથી દૂર થશે. તમે તેને ગમે ત્યારે ફરી ડાઉનલોડ કરી શકો છો.</string>
+    <string name="downloads_empty_title">હજી કોઈ ઑફલાઇન નકશો નથી</string>
+    <string name="downloads_browse">નકશા જુઓ</string>
+    <string name="notices_search_hint">જાહેરનામાં શોધો</string>
+    <plurals name="maps_count">
+        <item quantity="one">%d નકશો</item>
+        <item quantity="other">%d નકશા</item>
+    </plurals>
+    <plurals name="cities_count">
+        <item quantity="one">%d શહેર</item>
+        <item quantity="other">%d શહેર</item>
+    </plurals>
+    <plurals name="downloads_count">
+        <item quantity="one">%d ફાઇલ ઑફલાઇન ઉપલબ્ધ</item>
+        <item quantity="other">%d ફાઇલ ઑફલાઇન ઉપલબ્ધ</item>
     </plurals>
     <plurals name="news_new">
         <item quantity="one">%2$s માં %1$d નવો નકશો</item>
         <item quantity="other">%2$s માં %1$d નવા નકશા</item>
-    </plurals>
-    <plurals name="notices_new_count">
-        <item quantity="one">%1$d નવું</item>
-        <item quantity="other">%1$d નવા</item>
     </plurals>
     <plurals name="news_updated">
         <item quantity="one">%2$s માં %1$d નકશો અપડેટ થયો</item>

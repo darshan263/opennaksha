@@ -2,6 +2,7 @@ package app.opennaksha.feature.catalog
 
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,38 +10,63 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.TableChart
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -61,15 +87,21 @@ import app.opennaksha.core.model.SchemeRecord
 import app.opennaksha.core.model.Times
 import app.opennaksha.core.ui.BackButton
 import app.opennaksha.core.ui.EmptyState
-import app.opennaksha.core.ui.LabeledValue
+import app.opennaksha.core.ui.IconBadge
+import app.opennaksha.core.ui.StatusPill
+import app.opennaksha.core.ui.Tone
+import app.opennaksha.core.ui.TypeTile
 import app.opennaksha.core.ui.displayName
 import app.opennaksha.core.ui.fileKindLabel
 import app.opennaksha.core.ui.isGujarati
+import app.opennaksha.core.ui.localizedName
 import app.opennaksha.core.ui.openUrl
 import app.opennaksha.core.ui.reportIntent
+import app.opennaksha.core.ui.schemeTitle
 import app.opennaksha.core.ui.shareText
 import app.opennaksha.core.ui.startSafely
 import app.opennaksha.core.ui.statusLabel
+import app.opennaksha.core.ui.typeLabel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -113,11 +145,12 @@ fun SchemeDetailScreen(nav: NavController, vm: SchemeDetailViewModel = hiltViewM
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val record = state.record
+    val gu = isGujarati()
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(record?.displayName() ?: "") },
+                title = { Text(record?.let { schemeTitle(it.schemeType, it.schemeNo) } ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { BackButton { nav.popBackStack() } },
                 actions = {
                     if (record != null) {
@@ -134,46 +167,58 @@ fun SchemeDetailScreen(nav: NavController, vm: SchemeDetailViewModel = hiltViewM
             if (state.loaded) EmptyState(stringResource(R.string.detail_not_found), Modifier.padding(padding))
             return@Scaffold
         }
+        val cityName = state.city?.let { if (gu) it.nameGu else it.nameEn }
         Column(
-            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (record.removedFromSource) {
-                Notice(stringResource(R.string.detail_removed), error = true)
-            }
-            record.mapUpdatedAt?.let { Notice(stringResource(R.string.detail_map_updated, Times.formatDate(it).orEmpty())) }
-
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    val gu = isGujarati()
-                    state.city?.let { LabeledValue(stringResource(R.string.detail_city), if (gu) it.nameGu else it.nameEn) }
-                    LabeledValue(stringResource(R.string.detail_authority), record.authority)
-                    LabeledValue(stringResource(R.string.detail_status), statusLabel(record.status))
-                    record.statusLabel?.takeIf { it.isNotBlank() }?.let { LabeledValue(stringResource(R.string.detail_status_source), it) }
-                    Times.formatDate(record.statusDate)?.let { LabeledValue(stringResource(R.string.detail_status_date), it) }
-                    record.nameEn?.let { LabeledValue(stringResource(R.string.detail_name_en), it) }
-                    record.nameGu?.let { LabeledValue(stringResource(R.string.detail_name_gu), it) }
-                    Times.formatDate(record.firstSeen)?.let { LabeledValue(stringResource(R.string.detail_first_seen), it) }
+            // Header: type tile, name, where, status.
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                TypeTile(record.schemeType, record.schemeNo, size = 64.dp)
+                Spacer(Modifier.width(16.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val name = localizedName(record.nameEn, record.nameGu)
+                    Text(name ?: schemeTitle(record.schemeType, record.schemeNo), style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        listOfNotNull(typeLabel(record.schemeType), cityName, record.authority).joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    StatusPill(record.status)
                 }
             }
 
-            Button(onClick = { openUrl(context, record.sourcePageUrl) }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
-                Spacer(Modifier.padding(4.dp))
-                Text(stringResource(R.string.detail_open_source))
+            if (record.removedFromSource) Notice(stringResource(R.string.detail_removed), error = true)
+            record.mapUpdatedAt?.let { Notice(stringResource(R.string.detail_map_updated, Times.formatDate(it).orEmpty())) }
+
+            // Main actions: view the map, or go to the government page.
+            val map = record.currentMap
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (map != null && map.url.isViewable()) {
+                    Button(onClick = { nav.navigate(Routes.viewer(record.id, map.url)) }, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Filled.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.detail_view_map), maxLines = 1)
+                    }
+                }
+                OutlinedButton(onClick = { openUrl(context, record.sourcePageUrl) }, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.detail_official_site), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
             if (record.hasOverlay) {
-                OutlinedButton(onClick = { nav.navigate(Routes.map(record.id)) }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Filled.Map, contentDescription = null)
-                    Spacer(Modifier.padding(4.dp))
+                FilledTonalButton(onClick = { nav.navigate(Routes.map(record.id)) }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Map, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.detail_view_on_map))
                 }
                 if (record.overlay.isOutdated) Notice(stringResource(R.string.map_outdated), error = true)
             }
 
-            Text(stringResource(R.string.detail_files), style = MaterialTheme.typography.titleMedium)
+            SectionLabel(stringResource(R.string.detail_files))
             record.currentFiles.forEach { file ->
-                FileRow(
+                FileCard(
                     file = file,
                     download = state.downloads[file.url],
                     progress = state.progress[file.url],
@@ -182,20 +227,50 @@ fun SchemeDetailScreen(nav: NavController, vm: SchemeDetailViewModel = hiltViewM
                     onDownload = { vm.download(file) },
                     onBrowser = { openUrl(context, file.url) },
                 )
-                HorizontalDivider()
             }
             if (record.olderFiles.isNotEmpty()) {
-                Text(stringResource(R.string.detail_older_files), style = MaterialTheme.typography.titleSmall)
-                record.olderFiles.forEach { file ->
-                    ListItem(
-                        headlineContent = { Text(file.title) },
-                        supportingContent = { Text(listOfNotNull(fileKindLabel(file.kind), Times.formatDate(file.firstSeen)).joinToString(" · ")) },
-                        trailingContent = {
+                var showOlder by rememberSaveable { mutableStateOf(false) }
+                TextButton(onClick = { showOlder = !showOlder }) {
+                    Icon(Icons.Filled.History, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("${stringResource(R.string.detail_older_files)} (${record.olderFiles.size})")
+                    Icon(if (showOlder) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+                }
+                if (showOlder) {
+                    record.olderFiles.forEach { file ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(file.title, style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    listOfNotNull(fileKindLabel(file.kind), Times.formatDate(file.firstSeen)).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             IconButton(onClick = { openUrl(context, file.url) }) {
                                 Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = stringResource(R.string.action_open_browser))
                             }
-                        },
-                    )
+                        }
+                    }
+                }
+            }
+
+            SectionLabel(stringResource(R.string.detail_about))
+            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(vertical = 8.dp)) {
+                    cityName?.let { InfoRow(Icons.Filled.LocationCity, stringResource(R.string.detail_city), it) }
+                    InfoRow(Icons.Filled.AccountBalance, stringResource(R.string.detail_authority), record.authority)
+                    InfoRow(Icons.Filled.Flag, stringResource(R.string.detail_status), statusLabel(record.status))
+                    record.statusLabel?.takeIf { it.isNotBlank() && !it.equals(statusLabel(record.status), ignoreCase = true) }?.let {
+                        InfoRow(Icons.Filled.Info, stringResource(R.string.detail_status_source), it)
+                    }
+                    Times.formatDate(record.statusDate)?.let { InfoRow(Icons.Filled.Event, stringResource(R.string.detail_status_date), it) }
+                    record.nameEn?.let { InfoRow(Icons.Filled.Translate, stringResource(R.string.detail_name_en), it) }
+                    record.nameGu?.let { InfoRow(Icons.Filled.Translate, stringResource(R.string.detail_name_gu), it) }
+                    Times.formatDate(record.firstSeen)?.let { InfoRow(Icons.Filled.History, stringResource(R.string.detail_first_seen), it) }
                 }
             }
 
@@ -207,13 +282,38 @@ fun SchemeDetailScreen(nav: NavController, vm: SchemeDetailViewModel = hiltViewM
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
 
 @Composable
-private fun FileRow(
+private fun SectionLabel(text: String) {
+    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+}
+
+@Composable
+private fun InfoRow(icon: ImageVector, label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(16.dp))
+        Column {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+private fun kindIcon(kind: String): ImageVector = when (kind) {
+    "map" -> Icons.Filled.Map
+    "scheme_book" -> Icons.AutoMirrored.Filled.MenuBook
+    "notification" -> Icons.Filled.Gavel
+    "redistribution_statement" -> Icons.Filled.TableChart
+    else -> Icons.AutoMirrored.Filled.Article
+}
+
+@Composable
+private fun FileCard(
     file: FileEntry,
     download: DownloadEntity?,
     progress: DownloadState?,
@@ -223,59 +323,87 @@ private fun FileRow(
     onBrowser: () -> Unit,
 ) {
     val context = LocalContext.current
-    Column {
-        ListItem(
-            headlineContent = { Text(file.title) },
-            supportingContent = {
-                Text(
-                    listOfNotNull(
-                        fileKindLabel(file.kind),
-                        file.sizeBytes?.let { Formatter.formatShortFileSize(context, it) },
-                        when {
-                            updateAvailable -> stringResource(R.string.file_update_available)
-                            download != null -> stringResource(R.string.file_downloaded)
-                            else -> null
-                        },
-                    ).joinToString(" · "),
-                )
-            },
-            leadingContent = {
+    val viewable = file.url.isViewable()
+    val tone = if (file.kind == "map") {
+        Tone(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+    } else {
+        Tone(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Surface(
+        onClick = { if (viewable) onOpen() else onBrowser() },
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column {
+            Row(Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(kindIcon(file.kind), tone, size = 44.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(file.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        listOfNotNull(fileKindLabel(file.kind), file.sizeBytes?.let { Formatter.formatShortFileSize(context, it) }).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    when {
+                        updateAvailable -> Text(
+                            stringResource(R.string.file_update_available),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                        download != null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.file_downloaded), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
                 when {
-                    updateAvailable -> Icon(Icons.Filled.SystemUpdate, contentDescription = stringResource(R.string.file_update_available), tint = MaterialTheme.colorScheme.secondary)
-                    download != null -> Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.file_downloaded), tint = MaterialTheme.colorScheme.primary)
-                    else -> null
+                    progress is DownloadState.Running -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        val f = progress.fraction
+                        if (f != null) CircularProgressIndicator(progress = { f }, modifier = Modifier.size(28.dp)) else CircularProgressIndicator(Modifier.size(28.dp))
+                    }
+                    updateAvailable -> FilledTonalIconButton(onClick = onDownload) {
+                        Icon(Icons.Filled.SystemUpdate, contentDescription = stringResource(R.string.action_update))
+                    }
+                    download == null -> FilledTonalIconButton(onClick = onDownload) {
+                        Icon(Icons.Filled.Download, contentDescription = stringResource(R.string.action_download))
+                    }
                 }
-            },
-            modifier = Modifier,
-        )
-        when (progress) {
-            is DownloadState.Running -> {
-                val f = progress.fraction
-                if (f != null) LinearProgressIndicator(progress = { f }, modifier = Modifier.fillMaxWidth()) else LinearProgressIndicator(Modifier.fillMaxWidth())
-            }
-            is DownloadState.Failed -> Text(
-                stringResource(R.string.download_failed, progress.message),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-            )
-            null -> {}
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (file.url.isViewable()) {
-                TextButton(onClick = onOpen) { Text(stringResource(R.string.action_open)) }
-            }
-            when {
-                progress is DownloadState.Running -> CircularProgressIndicator(Modifier.padding(8.dp))
-                updateAvailable -> TextButton(onClick = onDownload) {
-                    Icon(Icons.Filled.SystemUpdate, contentDescription = null)
-                    Text(stringResource(R.string.action_update))
-                }
-                download == null -> TextButton(onClick = onDownload) {
-                    Icon(Icons.Filled.Download, contentDescription = null)
-                    Text(stringResource(R.string.action_download))
+                var menu by remember { mutableStateOf(false) }
+                Box {
+                    IconButton(onClick = { menu = true }) {
+                        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.action_more))
+                    }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        if (viewable) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_open)) },
+                                leadingIcon = { Icon(Icons.Filled.Visibility, contentDescription = null) },
+                                onClick = { menu = false; onOpen() },
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.action_open_browser)) },
+                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
+                            onClick = { menu = false; onBrowser() },
+                        )
+                    }
                 }
             }
-            TextButton(onClick = onBrowser) { Text(stringResource(R.string.action_open_browser)) }
+            if (progress is DownloadState.Running && progress.fraction != null) {
+                LinearProgressIndicator(progress = { progress.fraction ?: 0f }, modifier = Modifier.fillMaxWidth())
+            }
+            if (progress is DownloadState.Failed) {
+                HorizontalDivider()
+                Text(
+                    stringResource(R.string.download_failed, progress.message),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(12.dp),
+                )
+            }
         }
     }
 }
@@ -291,15 +419,12 @@ private fun String.isViewable(): Boolean {
 
 @Composable
 fun Notice(text: String, error: Boolean = false) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
-        ),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    val container = if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+    val content = if (error) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+    Surface(color = container, contentColor = content, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Warning, contentDescription = null)
-            Spacer(Modifier.padding(6.dp))
+            Icon(if (error) Icons.Filled.Warning else Icons.Filled.Info, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
             Text(text, style = MaterialTheme.typography.bodyMedium)
         }
     }

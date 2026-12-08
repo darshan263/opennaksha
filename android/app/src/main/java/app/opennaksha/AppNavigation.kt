@@ -1,6 +1,7 @@
 package app.opennaksha
 
 import android.net.Uri
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -25,7 +26,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
+import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -58,7 +59,7 @@ import javax.inject.Inject
 
 object Routes {
     const val HOME = "home"
-    const val SCHEMES = "schemes?city={city}&q={q}&type={type}"
+    const val SCHEMES = "schemes?city={city}&q={q}&type={type}&focus={focus}"
     const val SCHEME = "scheme/{id}"
     const val VIEWER = "viewer?id={id}&url={url}&title={title}"
     const val MAP = "map?focus={focus}"
@@ -69,9 +70,9 @@ object Routes {
     const val LICENSES = "licenses"
     const val CONVERTER = "converter"
 
-    fun schemes(city: String? = null, q: String? = null, type: String? = null) =
+    fun schemes(city: String? = null, q: String? = null, type: String? = null, focus: Boolean = false) =
         "schemes?city=${Uri.encode(city.orEmpty())}&q=${Uri.encode(q.orEmpty())}" +
-            "&type=${Uri.encode(type.orEmpty())}"
+            "&type=${Uri.encode(type.orEmpty())}&focus=$focus"
     fun scheme(id: String) = "scheme/${Uri.encode(id)}"
     fun viewer(id: String, url: String, title: String = "") =
         "viewer?id=${Uri.encode(id)}&url=${Uri.encode(url)}&title=${Uri.encode(title)}"
@@ -121,6 +122,8 @@ fun OpenNakshaRoot(vm: MainViewModel = hiltViewModel()) {
     val currentRoute = backStack?.destination?.route
 
     Scaffold(
+        // Each screen draws behind the status bar itself (top app bars, the Home header).
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (topLevel.any { it.route == currentRoute }) {
                 NavigationBar {
@@ -144,6 +147,7 @@ fun OpenNakshaRoot(vm: MainViewModel = hiltViewModel()) {
                     navArgument("city") { type = NavType.StringType; defaultValue = "" },
                     navArgument("q") { type = NavType.StringType; defaultValue = "" },
                     navArgument("type") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("focus") { type = NavType.BoolType; defaultValue = false },
                 ),
             ) { SchemeListScreen(nav) }
             composable(Routes.SCHEME, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
@@ -180,7 +184,7 @@ fun OpenNakshaRoot(vm: MainViewModel = hiltViewModel()) {
     }
 }
 
-fun NavHostController.navigateTopLevel(route: String) = navigate(route) {
+fun NavController.navigateTopLevel(route: String) = navigate(route) {
     popUpTo(graph.findStartDestination().id) { saveState = true }
     launchSingleTop = true
     restoreState = true

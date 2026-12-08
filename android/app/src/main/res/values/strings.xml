@@ -21,7 +21,6 @@
     <string name="nav_downloads">Downloads</string>
     <string name="nav_settings">Settings</string>
     <string name="action_back">Back</string>
-    <string name="action_search">Search</string>
     <string name="action_clear">Clear</string>
     <string name="action_retry">Retry</string>
     <string name="action_open_browser">Open in browser</string>
@@ -32,7 +31,6 @@
     <string name="action_open">Open</string>
     <string name="action_ok">OK</string>
     <string name="action_accept">I understand</string>
-    <string name="search_hint">Scheme number or area</string>
     <string name="search_results">Search results</string>
     <string name="last_updated">Last updated: %1$s</string>
     <string name="last_updated_never">Catalog not updated yet</string>
@@ -68,7 +66,6 @@
     <string name="status_sanctioned_variation">Sanctioned variation</string>
     <string name="status_unknown">Status unknown</string>
     <string name="filter_all">All statuses</string>
-    <string name="filter_all_types">All types</string>
     <string name="sort_number">By number</string>
     <string name="sort_date">By date</string>
     <string name="list_empty">No schemes match.</string>
@@ -84,7 +81,6 @@
     <string name="detail_removed">This scheme is no longer listed on the official website. The last known information is shown.</string>
     <string name="detail_files">Documents</string>
     <string name="detail_older_files">Older versions</string>
-    <string name="detail_open_source">Open official source</string>
     <string name="detail_view_on_map">View on map</string>
     <string name="detail_report">Report a wrong or outdated map</string>
     <string name="detail_not_found">Scheme not found.</string>
@@ -139,8 +135,6 @@
     <string name="new_version_available">A new app version (%1$s) is available.</string>
     <string name="new_version_download">Download</string>
     <string name="tools_converter">Land unit converter</string>
-    <string name="tools_anyror">AnyROR land records</string>
-    <string name="tools_anyror_desc">Official Gujarat land record portal (opens in browser)</string>
     <string name="tools_notices">Govt. planning notifications</string>
     <string name="tools_notices_desc">TP and DP notifications from the state Town Planning department</string>
     <string name="notices_title">Notifications</string>
@@ -166,17 +160,42 @@
     <string name="error_no_app">No app found to open this.</string>
     <string name="disclaimer_title">Disclaimer</string>
     <string name="disclaimer_text">OpenNaksha is an independent app and is not affiliated with or endorsed by any government entity. Maps come from publicly available government websites, linked with each map. Maps are for reference only and are not legal documents. Map overlays are approximate and may be outdated. Always verify with the concerned authority.</string>
-    <plurals name="city_scheme_count">
-        <item quantity="one">%d scheme</item>
-        <item quantity="other">%d schemes</item>
+    <string name="home_tagline">Town planning maps of Gujarat</string>
+    <string name="home_search_pill">Search TP number, area or village</string>
+    <string name="home_updated_short">Updated %1$s</string>
+    <string name="home_see_all">See all</string>
+    <string name="quick_notices">Notifications</string>
+    <string name="quick_converter">Unit converter</string>
+    <string name="quick_anyror">Land records</string>
+    <string name="type_abbr_village">Village</string>
+    <string name="filter_status">Status</string>
+    <string name="filter_clear">Clear filters</string>
+    <string name="list_no_match">No maps match your search</string>
+    <string name="detail_view_map">View map</string>
+    <string name="detail_official_site">Official website</string>
+    <string name="detail_about">Details</string>
+    <string name="action_more">More options</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="downloads_delete_title">Delete this download?</string>
+    <string name="downloads_delete_body">The file will be removed from this phone. You can download it again any time.</string>
+    <string name="downloads_empty_title">No offline maps yet</string>
+    <string name="downloads_browse">Browse maps</string>
+    <string name="notices_search_hint">Search notifications</string>
+    <plurals name="maps_count">
+        <item quantity="one">%d map</item>
+        <item quantity="other">%d maps</item>
+    </plurals>
+    <plurals name="cities_count">
+        <item quantity="one">%d city</item>
+        <item quantity="other">%d cities</item>
+    </plurals>
+    <plurals name="downloads_count">
+        <item quantity="one">%d file available offline</item>
+        <item quantity="other">%d files available offline</item>
     </plurals>
     <plurals name="news_new">
         <item quantity="one">%1$d new map in %2$s</item>
         <item quantity="other">%1$d new maps in %2$s</item>
-    </plurals>
-    <plurals name="notices_new_count">
-        <item quantity="one">%1$d new</item>
-        <item quantity="other">%1$d new</item>
     </plurals>
     <plurals name="news_updated">
         <item quantity="one">%1$d map updated in %2$s</item>
