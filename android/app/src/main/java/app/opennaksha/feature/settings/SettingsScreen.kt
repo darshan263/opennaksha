@@ -156,6 +156,10 @@ fun SettingsScreen(nav: NavController, vm: SettingsViewModel = hiltViewModel()) 
                         selected = lang == tag,
                         onClick = { setLanguage(tag) },
                         shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                        colors = SegmentedButtonDefaults.colors(
+                            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
                         label = { Text(label, maxLines = 1) },
                     )
                 }

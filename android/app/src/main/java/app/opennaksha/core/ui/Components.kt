@@ -77,6 +77,12 @@ fun typeTone(type: String): Tone {
     }
 }
 
+/** Saffron highlight for "something new here" (What's new, notifications). */
+@Composable
+@ReadOnlyComposable
+fun accentTone(): Tone =
+    if (LocalDarkTheme.current) Tone(Color(0xFF763300), Color(0xFFFFDCC7)) else Tone(Color(0xFFFFDCC7), Color(0xFF321200))
+
 /** Status colours: final green, draft amber, preliminary blue, variation purple, unknown grey. */
 @Composable
 @ReadOnlyComposable
@@ -113,13 +119,12 @@ fun TypeTile(type: String, no: String, modifier: Modifier = Modifier, size: Dp =
     Surface(color = t.container, contentColor = t.content, shape = MaterialTheme.shapes.medium, modifier = modifier.size(size)) {
         Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             val abbr = typeAbbr(type)
-            if (abbr.isNotEmpty()) Text(
-                abbr,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Clip,
-            )
+            when {
+                abbr.isEmpty() -> {}
+                // "Village" does not fit a small tile: its icon says the same thing.
+                abbr.length > 3 && no.isNotEmpty() -> Icon(typeIcon(type), contentDescription = null, modifier = Modifier.size(size * 0.3f))
+                else -> Text(abbr, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Clip)
+            }
             if (no.isNotEmpty() && no.length <= 4) {
                 Text(
                     no,
@@ -191,10 +196,11 @@ fun SchemeRow(s: SchemeSummary, previousVisitMs: Long?, cityName: String? = null
         leadingContent = { TypeTile(s.schemeType, s.schemeNo) },
         headlineContent = { Text(name ?: title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                StatusPill(s.status)
+                Spacer(Modifier.width(8.dp))
                 val meta = listOfNotNull(if (name != null) title else null, Times.formatDate(s.statusDate), s.authority, cityName)
                 Text(meta.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                StatusPill(s.status)
             }
         },
         trailingContent = badge?.let { { BadgeChip(it) } },

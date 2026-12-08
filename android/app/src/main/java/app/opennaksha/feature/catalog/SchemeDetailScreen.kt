@@ -101,7 +101,6 @@ import app.opennaksha.core.ui.schemeTitle
 import app.opennaksha.core.ui.shareText
 import app.opennaksha.core.ui.startSafely
 import app.opennaksha.core.ui.statusLabel
-import app.opennaksha.core.ui.typeLabel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -180,7 +179,7 @@ fun SchemeDetailScreen(nav: NavController, vm: SchemeDetailViewModel = hiltViewM
                     val name = localizedName(record.nameEn, record.nameGu)
                     Text(name ?: schemeTitle(record.schemeType, record.schemeNo), style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        listOfNotNull(typeLabel(record.schemeType), cityName, record.authority).joinToString(" · "),
+                        listOfNotNull(cityName, record.authority).joinToString(" · "),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -193,15 +192,15 @@ fun SchemeDetailScreen(nav: NavController, vm: SchemeDetailViewModel = hiltViewM
 
             // Main actions: view the map, or go to the government page.
             val map = record.currentMap
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (map != null && map.url.isViewable()) {
-                    Button(onClick = { nav.navigate(Routes.viewer(record.id, map.url)) }, modifier = Modifier.weight(1f)) {
+                    Button(onClick = { nav.navigate(Routes.viewer(record.id, map.url)) }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Filled.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.detail_view_map), maxLines = 1)
                     }
                 }
-                OutlinedButton(onClick = { openUrl(context, record.sourcePageUrl) }, modifier = Modifier.weight(1f)) {
+                OutlinedButton(onClick = { openUrl(context, record.sourcePageUrl) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.detail_official_site), maxLines = 1, overflow = TextOverflow.Ellipsis)

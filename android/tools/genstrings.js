@@ -152,7 +152,7 @@ const S = [
   ['disclaimer_text', 'OpenNaksha is an independent app and is not affiliated with or endorsed by any government entity. Maps come from publicly available government websites, linked with each map. Maps are for reference only and are not legal documents. Map overlays are approximate and may be outdated. Always verify with the concerned authority.', 'OpenNaksha એક સ્વતંત્ર એપ છે અને કોઈ પણ સરકારી સંસ્થા સાથે સંકળાયેલ નથી કે તેના દ્વારા માન્ય નથી. નકશા જાહેરમાં ઉપલબ્ધ સરકારી વેબસાઇટ્સ પરથી લેવામાં આવ્યા છે, અને દરેક નકશા સાથે તેની લિંક આપેલ છે. નકશા ફક્ત સંદર્ભ માટે છે અને કાનૂની દસ્તાવેજ નથી. નકશા ઓવરલે અંદાજિત છે અને જૂના હોઈ શકે છે. હંમેશા સંબંધિત સત્તામંડળ પાસે ચકાસણી કરો.'],
   // UI revamp (2026-12-08)
   ['home_tagline', 'Town planning maps of Gujarat', 'ગુજરાતના નગર આયોજન નકશા'],
-  ['home_search_pill', 'Search TP number, area or village', 'TP નંબર, વિસ્તાર કે ગામ શોધો'],
+  ['home_search_pill', 'Search TP no., area, village', 'TP નંબર, વિસ્તાર કે ગામ શોધો'],
   ['home_updated_short', 'Updated %1$s', 'અપડેટ %1$s'],
   ['home_see_all', 'See all', 'બધું જુઓ'],
   ['quick_notices', 'Notifications', 'જાહેરનામાં'],

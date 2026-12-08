@@ -161,7 +161,7 @@
     <string name="disclaimer_title">Disclaimer</string>
     <string name="disclaimer_text">OpenNaksha is an independent app and is not affiliated with or endorsed by any government entity. Maps come from publicly available government websites, linked with each map. Maps are for reference only and are not legal documents. Map overlays are approximate and may be outdated. Always verify with the concerned authority.</string>
     <string name="home_tagline">Town planning maps of Gujarat</string>
-    <string name="home_search_pill">Search TP number, area or village</string>
+    <string name="home_search_pill">Search TP no., area, village</string>
     <string name="home_updated_short">Updated %1$s</string>
     <string name="home_see_all">See all</string>
     <string name="quick_notices">Notifications</string>

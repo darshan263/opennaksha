@@ -1,5 +1,6 @@
 package app.opennaksha.feature.catalog
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,11 +16,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -41,7 +45,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -74,6 +80,7 @@ import app.opennaksha.core.model.compareVersions
 import app.opennaksha.core.model.newsSince
 import app.opennaksha.core.ui.IconBadge
 import app.opennaksha.core.ui.SectionHeader
+import app.opennaksha.core.ui.accentTone
 import app.opennaksha.core.ui.Tone
 import app.opennaksha.core.ui.TypeTile
 import app.opennaksha.core.ui.isGujarati
@@ -142,6 +149,9 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
     val newNotices by vm.newNotices.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val gu = isGujarati()
+    val listState = rememberLazyListState()
+    val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 40 } }
+    val scrimAlpha by animateFloatAsState(if (scrolled) 0.96f else 0f, label = "statusScrim")
 
     // No top app bar: the header below draws behind the status bar.
     Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { padding ->
@@ -150,7 +160,7 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
             onRefresh = { vm.refresh() },
             modifier = Modifier.padding(padding).fillMaxSize(),
         ) {
-            LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
+            LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
                 item {
                     HomeHeader(
                         state = state,
@@ -164,9 +174,9 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         val primary = Tone(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
-                        val secondary = Tone(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+                        val accent = accentTone()
                         val tertiary = Tone(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
-                        QuickAction(Icons.Filled.Gavel, stringResource(R.string.quick_notices), secondary, newNotices, Modifier.weight(1f)) {
+                        QuickAction(Icons.Filled.Gavel, stringResource(R.string.quick_notices), accent, newNotices, Modifier.weight(1f)) {
                             nav.navigate(Routes.NOTICES)
                         }
                         QuickAction(Icons.Filled.Calculate, stringResource(R.string.quick_converter), primary, 0, Modifier.weight(1f)) {
@@ -204,7 +214,7 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
                             icon = Icons.Filled.NewReleases,
                             title = stringResource(R.string.whats_new_title),
                             lines = lines,
-                            tone = Tone(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer),
+                            tone = accentTone(),
                             action = stringResource(R.string.home_see_all),
                             onClick = { nav.navigate(Routes.WHATS_NEW) },
                         )
@@ -269,6 +279,11 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
                     )
                 }
             }
+            // Keeps the clock and icons readable once the header has scrolled away.
+            Box(
+                Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = scrimAlpha)),
+            )
         }
     }
 }
